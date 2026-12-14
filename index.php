@@ -56,7 +56,9 @@ if (isset($_POST['delete'])) {
         $deleted = deleteEntry(
             $connection,
             $_POST['deleteField'],
-            $_POST['deleteValue']
+            $_POST['deleteValue'],
+            $_POST['secondField'] ?? "",
+            $_POST['secondValue'] ?? ""
         );
 
         if ($deleted > 0) {
@@ -79,6 +81,7 @@ if (isset($_GET['search'])) {
 <htlm lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Password Manager</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
@@ -235,6 +238,21 @@ if (isset($_GET['search'])) {
                 <label>Matching value</label>
                 <input type="text" name="deleteValue" required>
                 
+                <label>Additional matching field (optional)</label>
+                <select name="secondField">
+                    <option value="">None</option>
+                    <option value="websiteName">Website Name</option>
+                    <option value="websiteURL">Website URL</option>
+                    <option value="email">Email</option>
+                    <option value="username">Username</option>
+                    <option value="password">Password</option>
+                    <option value="comment">Comment</option>
+                    <option value="timestamp">Timestamp</option>
+                </select>
+                
+                <label>Additional matching value</label>
+                <input type="text" name="secondValue" placeholder="Optional">
+
                 <button type="submit" name="delete">
                     Delete Account
                 </button>

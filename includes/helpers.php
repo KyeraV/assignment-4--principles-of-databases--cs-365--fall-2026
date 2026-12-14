@@ -167,7 +167,7 @@ function updateEntry($connection, $matchField, $matchValue, $updateField, $newVa
 }
 
 // Deletes accounts using a matching field
-function deleteEntry($connection, $matchField, $matchValue) {
+function deleteEntry($connection, $matchField, $matchValue, $secondField = "", $secondValue = "") {
     // Allowed database fields
     $fields = [
         "websiteName" => "website.websiteName",
@@ -198,8 +198,31 @@ function deleteEntry($connection, $matchField, $matchValue) {
             JOIN user USING (userID)
             WHERE $matchColumn LIKE ? ESCAPE '!'";
 
-    $stmt = $connection->prepare($sql);
-    $stmt->bind_param("s", $pattern);
+    // Checks if an additional matching field is provided
+    if ($secondField !== "" || $secondValue !== "") {
+
+        if (!isset($fields[$secondField]) || trim($secondValue) === "") {
+            return false;
+        }
+    
+        $secondColumn = $fields[$secondField];
+    
+        $secondPattern = '%' . strtr($secondValue, ['!' => '!!', '%' => '!%', '_' => '!_']) . '%';
+    
+        // Decrypts the password if used for additional matching
+        if ($secondField === "password") {
+            $secondColumn = "CAST(AES_DECRYPT(logsInto.password, @key_str, logsInto.initVector) AS CHAR)";
+        }
+    
+        $sql .= " AND $secondColumn LIKE ? ESCAPE '!'";
+    
+        $stmt = $connection->prepare($sql);
+        $stmt->bind_param("ss", $pattern, $secondPattern);
+    } else {
+        $stmt = $connection->prepare($sql);
+        $stmt->bind_param("s", $pattern);
+    }
+
     $stmt->execute();
 
     return $stmt->affected_rows;
