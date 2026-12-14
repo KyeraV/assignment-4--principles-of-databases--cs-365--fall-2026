@@ -32,7 +32,7 @@ CREATE TABLE IF NOT EXISTS user (
 );
 
 -- Creates the login table that connects users to websites
-CREATE TABLE IF NOT EXISTS loginsInto (
+CREATE TABLE IF NOT EXISTS logsInto (
   loginID INT AUTO_INCREMENT,
   userID INT NOT NULL,
   websiteID INT NOT NULL,
@@ -93,7 +93,7 @@ SET @iv10 = RANDOM_BYTES(16);
 
 -- Adds the 10 login entries and encrypts each password
 -- Each login is connected to a user and website ID
-INSERT INTO loginsInto (userID, websiteID, username, password, initVector, comment, timestamp)
+INSERT INTO logsInto (userID, websiteID, username, password, initVector, comment, timestamp)
 VALUES
   (1, 1, 'CamDaBomb', AES_ENCRYPT('Th3Cloudzfir3', @key_str, @iv1), @iv1, 'New Instagram account.', '2024-02-12 17:24:18'),
   (2, 2, 'SamsFireArt', AES_ENCRYPT('Life1sg00d', @key_str, @iv2), @iv2, 'Twitter account for art.', '2017-07-17 19:07:00'),
